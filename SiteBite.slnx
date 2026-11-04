@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SiteBite.Api/SiteBite.Api.csproj" />
+    <Project Path="src/SiteBite.Core/SiteBite.Core.csproj" />
+    <Project Path="src/SiteBite.Infrastructure/SiteBite.Infrastructure.csproj" />
+  </Folder>
+</Solution>

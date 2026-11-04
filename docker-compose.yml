@@ -1,0 +1,19 @@
+﻿services:
+  sitebite-db:
+    image: postgres:18
+    container_name: sitebite-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: sitebite
+      POSTGRES_USER: sitebite
+      POSTGRES_PASSWORD: sitebite_dev_password
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - sitebite-postgres-data:/var/lib/postgresql
+
+volumes:
+  sitebite-postgres-data:
