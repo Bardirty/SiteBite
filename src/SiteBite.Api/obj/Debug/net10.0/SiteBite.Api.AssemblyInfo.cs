@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SiteBite.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ba26497e11c1dc7efcb291dab95ce645381be570")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+288e71f6aac3482e0e92a92dd7a8773faf47d998")]
 [assembly: System.Reflection.AssemblyProductAttribute("SiteBite.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SiteBite.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

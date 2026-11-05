@@ -3,8 +3,8 @@ using SiteBite.Infrastructure.Persistence;
 using SiteBite.Core.Interfaces;
 using SiteBite.Infrastructure.Services;
 using System.Threading.RateLimiting;
-using Microsoft.AspNetCore.RateLimiting;
 using SiteBite.Api.Exceptions;
+using SiteBite.Api.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -51,6 +51,7 @@ builder.Services.AddProblemDetails();
 var app = builder.Build();
 
 app.UseExceptionHandler();
+app.UseMiddleware<SecurityHeadersMiddleware>();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
