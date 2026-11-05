@@ -21,7 +21,7 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Restore dependencies
-        run: dotnet restore SiteBite.sln
+        run: dotnet restore SiteBite.slnx
 
       - name: Build solution
-        run: dotnet build SiteBite.sln --configuration Release --no-restore
+        run: dotnet build SiteBite.slnx --configuration Release --no-restore
