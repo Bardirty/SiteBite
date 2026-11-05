@@ -4,6 +4,7 @@ using SiteBite.Core.Interfaces;
 using SiteBite.Infrastructure.Services;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
+using SiteBite.Api.Exceptions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,8 +45,12 @@ builder.Services.AddRateLimiter(options =>
 
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 });
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

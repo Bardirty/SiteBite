@@ -10,10 +10,11 @@
 using System;
 using System.Reflection;
 
+[assembly: Microsoft.Extensions.Configuration.UserSecrets.UserSecretsIdAttribute("534114ac-ca7a-477c-8f02-5be169ecc240")]
 [assembly: System.Reflection.AssemblyCompanyAttribute("SiteBite.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ed70c52938f88f7c289c3a98da965fbe8c771bdc")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ba26497e11c1dc7efcb291dab95ce645381be570")]
 [assembly: System.Reflection.AssemblyProductAttribute("SiteBite.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SiteBite.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
