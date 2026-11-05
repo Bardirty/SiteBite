@@ -1,4 +1,22 @@
 ﻿services:
+  sitebite-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sitebite-api
+    restart: unless-stopped
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=sitebite-db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+
+    depends_on:
+      sitebite-db:
+        condition: service_healthy
+
   sitebite-db:
     image: postgres:18
     container_name: sitebite-db
@@ -14,6 +32,12 @@
 
     volumes:
       - sitebite-postgres-data:/var/lib/postgresql
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
 volumes:
   sitebite-postgres-data:
