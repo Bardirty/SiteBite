@@ -127,3 +127,4 @@ C:\Games\Projects\LastSem\SiteBite\src\SiteBite.Api\bin\Debug\net10.0\zh-Hant\Mi
 C:\Games\Projects\LastSem\SiteBite\src\SiteBite.Api\bin\Debug\net10.0\Swashbuckle.AspNetCore.Swagger.dll
 C:\Games\Projects\LastSem\SiteBite\src\SiteBite.Api\bin\Debug\net10.0\Swashbuckle.AspNetCore.SwaggerGen.dll
 C:\Games\Projects\LastSem\SiteBite\src\SiteBite.Api\bin\Debug\net10.0\Swashbuckle.AspNetCore.SwaggerUI.dll
+C:\Games\Projects\LastSem\SiteBite\src\SiteBite.Api\obj\Debug\net10.0\SiteBite.Api.sourcelink.json

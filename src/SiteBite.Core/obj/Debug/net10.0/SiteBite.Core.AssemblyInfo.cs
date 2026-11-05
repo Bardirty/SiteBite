@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SiteBite.Core")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ce99323095f2256c45bf1d7e06c9b3ad09bf5e55")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ed70c52938f88f7c289c3a98da965fbe8c771bdc")]
 [assembly: System.Reflection.AssemblyProductAttribute("SiteBite.Core")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SiteBite.Core")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

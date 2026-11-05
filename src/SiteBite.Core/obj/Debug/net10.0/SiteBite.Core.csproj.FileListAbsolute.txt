@@ -9,3 +9,4 @@ C:\Games\Projects\LastSem\SiteBite\src\SiteBite.Core\obj\Debug\net10.0\SiteBite.
 C:\Games\Projects\LastSem\SiteBite\src\SiteBite.Core\obj\Debug\net10.0\refint\SiteBite.Core.dll
 C:\Games\Projects\LastSem\SiteBite\src\SiteBite.Core\obj\Debug\net10.0\SiteBite.Core.pdb
 C:\Games\Projects\LastSem\SiteBite\src\SiteBite.Core\obj\Debug\net10.0\ref\SiteBite.Core.dll
+C:\Games\Projects\LastSem\SiteBite\src\SiteBite.Core\obj\Debug\net10.0\SiteBite.Core.sourcelink.json

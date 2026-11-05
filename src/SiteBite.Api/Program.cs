@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using SiteBite.Infrastructure.Persistence;
 using SiteBite.Core.Interfaces;
 using SiteBite.Infrastructure.Services;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +24,27 @@ builder.Services.AddSingleton<IShortCodeGenerator, RandomShortCodeGenerator>();
 
 builder.Services.AddScoped<ILinkService, LinkService>();
 
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddPolicy("create-link", httpContext =>
+    {
+        var ipAddress = httpContext.Connection.RemoteIpAddress?.ToString()
+                        ?? "unknown";
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            ipAddress,
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            });
+    });
+
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -32,6 +55,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseRouting();
+
+app.UseRateLimiter();
 
 app.UseAuthorization();
 

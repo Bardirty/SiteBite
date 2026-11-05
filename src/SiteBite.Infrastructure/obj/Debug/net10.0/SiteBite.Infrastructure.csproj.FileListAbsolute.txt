@@ -13,3 +13,4 @@ C:\Games\Projects\LastSem\SiteBite\src\SiteBite.Infrastructure\obj\Debug\net10.0
 C:\Games\Projects\LastSem\SiteBite\src\SiteBite.Infrastructure\obj\Debug\net10.0\refint\SiteBite.Infrastructure.dll
 C:\Games\Projects\LastSem\SiteBite\src\SiteBite.Infrastructure\obj\Debug\net10.0\SiteBite.Infrastructure.pdb
 C:\Games\Projects\LastSem\SiteBite\src\SiteBite.Infrastructure\obj\Debug\net10.0\ref\SiteBite.Infrastructure.dll
+C:\Games\Projects\LastSem\SiteBite\src\SiteBite.Infrastructure\obj\Debug\net10.0\SiteBite.Infrastructure.sourcelink.json

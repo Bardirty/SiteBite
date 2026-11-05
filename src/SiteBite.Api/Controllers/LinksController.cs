@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SiteBite.Api.DTOs;
 using SiteBite.Core.Interfaces;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace SiteBite.Api.Controllers;
 
@@ -10,6 +11,7 @@ namespace SiteBite.Api.Controllers;
 public class LinksController(ILinkService linkService) : ControllerBase
 {
     [HttpPost]
+    [EnableRateLimiting("create-link")]
     public async Task<ActionResult<LinkResponse>> Create(
         CreateLinkRequest request,
         CancellationToken cancellationToken)
