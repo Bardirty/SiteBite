@@ -1,0 +1,94 @@
+
+:root {
+  font-family: Verdana, Arial, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --bg-main: #e8e8e8;
+  --bg-header: #dce8f2;
+  --bg-panel: #f5f8fa;
+  --bg-card: #ffffff;
+
+  --text-main: #222222;
+  --text-muted: #777777;
+
+  --accent: #315b78;
+  --border: #aabcca;
+  --border-light: #c4d8e8;
+
+  --link: #0000ee;
+  --link-visited: #551a8b;
+
+  --success: #267a3e;
+  --danger: #a52a2a;
+
+  color: var(--text-main);
+  background: var(--bg-main);
+}
+
+
+[data-theme="night"] {
+  --bg-main: #11151c;
+  --bg-header: #1a2533;
+  --bg-panel: #202b39;
+  --bg-card: #273444;
+
+  --text-main: #e0e6ed;
+  --text-muted: #aebbc9;
+
+  --accent: #9bc4e8;
+  --border: #40556b;
+  --border-light: #35495e;
+
+  --link: #91c5ff;
+  --link-visited: #c6a4e8;
+
+  --success: #83d49a;
+  --danger: #ff8585;
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+body,
+.site-header,
+.panel,
+.link-entry,
+button {
+  transition:
+          background-color 0.2s ease,
+          color 0.2s ease,
+          border-color 0.2s ease;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bg-main);
+  color: var(--text-main);
+  font-size: 13px;
+  width: 100%;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+a {
+  color: var(--link);
+}
+
+a:visited {
+  color: var(--link-visited);
+}
+
+a:hover {
+  color: #ff5555;
+}
