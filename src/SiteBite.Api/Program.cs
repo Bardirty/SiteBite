@@ -4,6 +4,7 @@ using SiteBite.Core.Interfaces;
 using SiteBite.Infrastructure.Services;
 using System.Threading.RateLimiting;
 using SiteBite.Api.Exceptions;
+using SiteBite.Api.Health;
 using SiteBite.Api.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -48,6 +49,10 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
+builder.Services
+    .AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("database");
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -69,5 +74,7 @@ app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.MapHealthChecks("/health");
 
 app.Run();
