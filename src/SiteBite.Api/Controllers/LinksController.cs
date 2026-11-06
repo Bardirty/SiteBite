@@ -3,12 +3,14 @@ using Microsoft.AspNetCore.Mvc;
 using SiteBite.Api.DTOs;
 using SiteBite.Core.Interfaces;
 using Microsoft.AspNetCore.RateLimiting;
+using SiteBite.Core.Entities;
 
 namespace SiteBite.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class LinksController(ILinkService linkService) : ControllerBase
+public class LinksController(ILinkService linkService,
+    IConfiguration configuration) : ControllerBase
 {
     [HttpPost]
     [EnableRateLimiting("create-link")]
@@ -82,9 +84,15 @@ public class LinksController(ILinkService linkService) : ControllerBase
         return NoContent();
     }
 
-    private LinkResponse MapToResponse(SiteBite.Core.Entities.ShortLink link)
+    private LinkResponse MapToResponse(ShortLink link)
     {
-        var shortUrl = $"{Request.Scheme}://{Request.Host}/{link.ShortCode}";
+        var publicBaseUrl = configuration["PublicBaseUrl"]?.TrimEnd('/');
+
+        if (string.IsNullOrWhiteSpace(publicBaseUrl))
+            throw new InvalidOperationException(
+                "PublicBaseUrl is not configured.");
+
+        var shortUrl = $"{publicBaseUrl}/{link.ShortCode}";
 
         return new LinkResponse
         {
