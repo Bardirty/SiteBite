@@ -86,7 +86,7 @@ jobs:
           images: ghcr.io/bardirty/sitebite-api
           tags: |
             type=raw,value=latest
-            type=sha
+            type=sha,format=long
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
