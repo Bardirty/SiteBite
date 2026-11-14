@@ -26,6 +26,8 @@ builder.Services.AddSingleton<IShortCodeGenerator, RandomShortCodeGenerator>();
 
 builder.Services.AddScoped<ILinkService, LinkService>();
 
+builder.Services.AddScoped<ISessionService, SessionService>();
+
 builder.Services.AddRateLimiter(options =>
 {
     options.AddPolicy("create-link", httpContext =>

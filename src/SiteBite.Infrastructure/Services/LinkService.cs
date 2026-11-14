@@ -6,10 +6,13 @@ using SiteBite.Infrastructure.Persistence;
 
 namespace SiteBite.Infrastructure.Services;
 
-public class LinkService(AppDbContext context, IShortCodeGenerator codeGenerator) : ILinkService
+public class LinkService(
+    AppDbContext context,
+    IShortCodeGenerator codeGenerator) : ILinkService
 {
     public async Task<ShortLink> CreateAsync(
         string originalUrl,
+        string sessionKey,
         CancellationToken cancellationToken = default)
     {
         if (!Uri.TryCreate(originalUrl, UriKind.Absolute, out var uri) ||
@@ -18,6 +21,9 @@ public class LinkService(AppDbContext context, IShortCodeGenerator codeGenerator
         {
             throw new ArgumentException("Invalid URL.", nameof(originalUrl));
         }
+
+        if (string.IsNullOrWhiteSpace(sessionKey))
+            throw new ArgumentException("Invalid session key.", nameof(sessionKey));
 
         string shortCode;
 
@@ -34,7 +40,8 @@ public class LinkService(AppDbContext context, IShortCodeGenerator codeGenerator
             OriginalUrl = uri.ToString(),
             ShortCode = shortCode,
             CreatedAt = DateTime.UtcNow,
-            IsActive = true
+            IsActive = true,
+            SessionKey = sessionKey
         };
 
         context.ShortLinks.Add(link);
@@ -46,16 +53,21 @@ public class LinkService(AppDbContext context, IShortCodeGenerator codeGenerator
 
     public async Task<ShortLink?> GetByIdAsync(
         Guid id,
+        string sessionKey,
         CancellationToken cancellationToken = default)
     {
         return await context.ShortLinks
-            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+            .FirstOrDefaultAsync(
+                x => x.Id == id && x.SessionKey == sessionKey,
+                cancellationToken);
     }
 
     public async Task<IReadOnlyList<ShortLink>> GetAllAsync(
+        string sessionKey,
         CancellationToken cancellationToken = default)
     {
         return await context.ShortLinks
+            .Where(x => x.SessionKey == sessionKey)
             .OrderByDescending(x => x.CreatedAt)
             .ToListAsync(cancellationToken);
     }
@@ -73,9 +85,10 @@ public class LinkService(AppDbContext context, IShortCodeGenerator codeGenerator
     public async Task<bool> UpdateAsync(
         Guid id,
         string originalUrl,
+        string sessionKey,
         CancellationToken cancellationToken = default)
     {
-        var link = await GetByIdAsync(id, cancellationToken);
+        var link = await GetByIdAsync(id, sessionKey, cancellationToken);
 
         if (link is null)
             return false;
@@ -96,9 +109,10 @@ public class LinkService(AppDbContext context, IShortCodeGenerator codeGenerator
 
     public async Task<bool> DeleteAsync(
         Guid id,
+        string sessionKey,
         CancellationToken cancellationToken = default)
     {
-        var link = await GetByIdAsync(id, cancellationToken);
+        var link = await GetByIdAsync(id, sessionKey, cancellationToken);
 
         if (link is null)
             return false;

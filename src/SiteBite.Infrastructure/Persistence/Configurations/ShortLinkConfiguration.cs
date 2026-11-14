@@ -28,5 +28,10 @@ public class ShortLinkConfiguration
         builder.Property(x => x.IsActive)
             .IsRequired()
             .HasDefaultValue(true);
+
+        builder.Property(x => x.SessionKey)
+            .HasMaxLength(64);
+
+        builder.HasIndex(x => x.SessionKey);
     }
 }

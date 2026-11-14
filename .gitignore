@@ -61,3 +61,17 @@ nunit-*.xml
 # EF Core Migration Bundle
 efbundle
 efbundle.exe
+
+# IDE
+.idea/
+.vs/
+
+# Test session cookies
+session*.txt
+
+# Build archives
+*.zip
+
+# Node
+node_modules/
+dist/

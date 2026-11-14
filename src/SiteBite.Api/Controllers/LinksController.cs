@@ -1,5 +1,4 @@
-﻿
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using SiteBite.Api.DTOs;
 using SiteBite.Core.Interfaces;
 using Microsoft.AspNetCore.RateLimiting;
@@ -9,8 +8,11 @@ namespace SiteBite.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class LinksController(ILinkService linkService,
-    IConfiguration configuration) : ControllerBase
+public class LinksController(
+    ILinkService linkService,
+    ISessionService sessionService,
+    IConfiguration configuration,
+    IWebHostEnvironment environment) : ControllerBase
 {
     [HttpPost]
     [EnableRateLimiting("create-link")]
@@ -20,6 +22,7 @@ public class LinksController(ILinkService linkService,
     {
         var link = await linkService.CreateAsync(
             request.OriginalUrl,
+            GetSessionKey(),
             cancellationToken);
 
         var response = MapToResponse(link);
@@ -34,7 +37,9 @@ public class LinksController(ILinkService linkService,
     public async Task<ActionResult<IReadOnlyList<LinkResponse>>> GetAll(
         CancellationToken cancellationToken)
     {
-        var links = await linkService.GetAllAsync(cancellationToken);
+        var links = await linkService.GetAllAsync(
+            GetSessionKey(),
+            cancellationToken);
 
         var response = links.Select(MapToResponse).ToList();
 
@@ -46,7 +51,10 @@ public class LinksController(ILinkService linkService,
         Guid id,
         CancellationToken cancellationToken)
     {
-        var link = await linkService.GetByIdAsync(id, cancellationToken);
+        var link = await linkService.GetByIdAsync(
+            id,
+            GetSessionKey(),
+            cancellationToken);
 
         if (link is null)
             return NotFound();
@@ -63,6 +71,7 @@ public class LinksController(ILinkService linkService,
         var updated = await linkService.UpdateAsync(
             id,
             request.OriginalUrl,
+            GetSessionKey(),
             cancellationToken);
 
         if (!updated)
@@ -76,7 +85,10 @@ public class LinksController(ILinkService linkService,
         Guid id,
         CancellationToken cancellationToken)
     {
-        var deleted = await linkService.DeleteAsync(id, cancellationToken);
+        var deleted = await linkService.DeleteAsync(
+            id,
+            GetSessionKey(),
+            cancellationToken);
 
         if (!deleted)
             return NotFound();
@@ -104,5 +116,24 @@ public class LinksController(ILinkService linkService,
             ExpiresAt = link.ExpiresAt,
             IsActive = link.IsActive
         };
+    }
+
+    private string GetSessionKey()
+    {
+        Request.Cookies.TryGetValue("sitebite_session", out var sessionToken);
+
+        return sessionService.GetOrCreateSessionKey(
+            sessionToken,
+            token => Response.Cookies.Append(
+                "sitebite_session",
+                token,
+                new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = !environment.IsDevelopment(),
+                    SameSite = SameSiteMode.Lax,
+                    Path = "/",
+                    Expires = DateTimeOffset.UtcNow.AddDays(365)
+                }));
     }
 }
