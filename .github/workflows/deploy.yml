@@ -17,7 +17,10 @@ concurrency:
 jobs:
   deploy:
     name: Deploy to Azure
-    if: github.event.workflow_run.conclusion == 'success'
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
 
     steps:
@@ -56,11 +59,14 @@ jobs:
           AZURE_HOST: ${{ secrets.AZURE_HOST }}
           AZURE_USER: ${{ secrets.AZURE_USER }}
         run: |
-          ssh -i ~/.ssh/sitebite_key "$AZURE_USER@$AZURE_HOST" \
-            "mkdir -p /tmp/sitebite-deploy"
+          ssh -i ~/.ssh/sitebite_key \
+          -o StrictHostKeyChecking=yes \
+          -o BatchMode=yes \
+          "$AZURE_USER@$AZURE_HOST" \
+          "mkdir -p /tmp/sitebite-deploy"
 
           rsync -az --delete \
-            -e "ssh -i ~/.ssh/sitebite_key" \
+            -e "ssh -i ~/.ssh/sitebite_key -o StrictHostKeyChecking=yes -o BatchMode=yes" \
             src/sitebite-client/dist/ \
             "$AZURE_USER@$AZURE_HOST:/tmp/sitebite-deploy/"
 
@@ -70,7 +76,10 @@ jobs:
           AZURE_USER: ${{ secrets.AZURE_USER }}
           IMAGE_TAG: sha-${{ github.event.workflow_run.head_sha }}
         run: |
-          ssh -i ~/.ssh/sitebite_key "$AZURE_USER@$AZURE_HOST" \
+          ssh -i ~/.ssh/sitebite_key \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            "$AZURE_USER@$AZURE_HOST" \
             "IMAGE_TAG='$IMAGE_TAG' bash -s" <<'REMOTE'
           set -euo pipefail
 
