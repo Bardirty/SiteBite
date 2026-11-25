@@ -4,4 +4,8 @@
     <Project Path="src/SiteBite.Core/SiteBite.Core.csproj" />
     <Project Path="src/SiteBite.Infrastructure/SiteBite.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SiteBite.IntegrationTests/SiteBite.IntegrationTests.csproj" />
+    <Project Path="tests/SiteBite.UnitTests/SiteBite.UnitTests.csproj" />
+  </Folder>
 </Solution>

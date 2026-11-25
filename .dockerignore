@@ -1,7 +1,22 @@
-﻿**/bin/
+﻿
+**/bin/
 **/obj/
+**/node_modules/
+**/dist/
 **/.vs/
 **/.idea/
 **/.git/
+
 .env
 **/appsettings.Development.json
+**/*.zip
+
+# EF Core migration bundles
+efbundle
+efbundle-*
+
+# Frontend archives
+*.zip
+
+# IDE files
+.idea/
