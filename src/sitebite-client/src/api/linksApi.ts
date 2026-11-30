@@ -1,7 +1,20 @@
-﻿
-import type { ShortLink, CreateLinkRequest } from "../types/link";
+﻿import type { ShortLink, CreateLinkRequest } from "../types/link";
 
 const API_URL = "/api/Links";
+const ANALYTICS_URL = "/api/analytics";
+
+export interface LinkStats {
+    linkId: string;
+    totalClicks: number;
+    clicksToday: number;
+    clicksLast7Days: number;
+    clicksLast30Days: number;
+}
+
+export interface DailyClickStats {
+    date: string;
+    clicks: number;
+}
 
 export const linksApi = {
     async getAll(): Promise<ShortLink[]> {
@@ -57,5 +70,35 @@ export const linksApi = {
         if (!response.ok) {
             throw new Error("Failed to delete link");
         }
+    },
+
+    async getStats(linkId: string): Promise<LinkStats> {
+        const response = await fetch(
+            `${ANALYTICS_URL}/links/${linkId}/stats`,
+            {
+                credentials: "same-origin",
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch link analytics");
+        }
+
+        return response.json();
+    },
+
+    async getDailyStats(linkId: string): Promise<DailyClickStats[]> {
+        const response = await fetch(
+            `${ANALYTICS_URL}/links/${linkId}/stats/daily`,
+            {
+                credentials: "same-origin",
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch daily analytics");
+        }
+
+        return response.json();
     },
 };

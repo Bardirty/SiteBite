@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { linksApi } from '../api/linksApi';
 import type { ShortLink } from '../types/link';
+import type { LinkStats, DailyClickStats } from '../api/linksApi';
 
 type SortOrder = 'newest' | 'oldest';
 
@@ -14,6 +15,205 @@ function formatDate(date: string) {
         minute: '2-digit',
         hour12: false,
     });
+}
+
+function formatDay(date: string) {
+    return new Date(`${date}T00:00:00`).toLocaleDateString('pl-PL', {
+        day: '2-digit',
+        month: '2-digit',
+    });
+}
+
+function ClicksChart({ data }: { data: DailyClickStats[] }) {
+    const [activePoint, setActivePoint] = useState<number | null>(null);
+
+    if (data.length === 0) {
+        return <p>No analytics data available.</p>;
+    }
+
+    const width = 700;
+    const height = 220;
+    const padding = 35;
+
+    const maxClicks = Math.max(
+        ...data.map(item => item.clicks),
+        1
+    );
+
+    const points = data.map((item, index) => {
+        const x =
+            padding +
+            (index / Math.max(data.length - 1, 1)) *
+            (width - padding * 2);
+
+        const y =
+            height -
+            padding -
+            (item.clicks / maxClicks) *
+            (height - padding * 2);
+
+        return {
+            x,
+            y,
+            clicks: item.clicks,
+            date: item.date,
+        };
+    });
+
+    // Smooth curve using cubic Bezier curves
+    const smoothPath = points.reduce((path, point, index) => {
+        if (index === 0) {
+            return `M ${point.x} ${point.y}`;
+        }
+
+        const previous = points[index - 1];
+        const midpointX = (previous.x + point.x) / 2;
+
+        return (
+            path +
+            ` C ${midpointX} ${previous.y},` +
+            ` ${midpointX} ${point.y},` +
+            ` ${point.x} ${point.y}`
+        );
+    }, '');
+
+    // Area under the curve
+    const areaPath = [
+        smoothPath,
+        `L ${points[points.length - 1].x} ${height - padding}`,
+        `L ${points[0].x} ${height - padding}`,
+        'Z',
+    ].join(' ');
+
+    const selectedPoint =
+        activePoint !== null ? points[activePoint] : null;
+
+    // Keep tooltip inside chart boundaries
+    const tooltipWidth = 115;
+    const tooltipHeight = 42;
+
+    const tooltipX = selectedPoint
+        ? Math.max(
+            5,
+            Math.min(
+                selectedPoint.x - tooltipWidth / 2,
+                width - tooltipWidth - 5
+            )
+        )
+        : 0;
+
+    const tooltipY = selectedPoint
+        ? Math.max(5, selectedPoint.y - tooltipHeight - 12)
+        : 0;
+
+    return (
+        <div className="analytics-chart">
+            <svg
+                viewBox={`0 0 ${width} ${height}`}
+                className="analytics-chart-svg"
+                preserveAspectRatio="none"
+            >
+                {/* Grid */}
+                {[0, 0.25, 0.5, 0.75, 1].map(value => {
+                    const y =
+                        height -
+                        padding -
+                        value * (height - padding * 2);
+
+                    return (
+                        <line
+                            key={value}
+                            x1={padding}
+                            y1={y}
+                            x2={width - padding}
+                            y2={y}
+                            className="chart-grid-line"
+                        />
+                    );
+                })}
+
+                {/* Area */}
+                <path
+                    d={areaPath}
+                    className="chart-area"
+                />
+
+                {/* Smooth line */}
+                <path
+                    d={smoothPath}
+                    className="chart-line"
+                />
+
+                {/* Points */}
+                {points.map((point, index) => (
+                    <g key={index}>
+                        {/* Invisible larger hover area */}
+                        <circle
+                            cx={point.x}
+                            cy={point.y}
+                            r="12"
+                            fill="transparent"
+                            onMouseEnter={() => setActivePoint(index)}
+                            onMouseLeave={() => setActivePoint(null)}
+                        />
+
+                        {/* Visible point */}
+                        <circle
+                            cx={point.x}
+                            cy={point.y}
+                            r={activePoint === index ? 5 : 3}
+                            className={`chart-point ${
+                                activePoint === index
+                                    ? 'chart-point-active'
+                                    : ''
+                            }`}
+                            pointerEvents="none"
+                        />
+                    </g>
+                ))}
+
+                {/* Tooltip */}
+                {selectedPoint && (
+                    <g className="chart-tooltip">
+                        <rect
+                            x={tooltipX}
+                            y={tooltipY}
+                            width={tooltipWidth}
+                            height={tooltipHeight}
+                            rx="3"
+                            className="chart-tooltip-bg"
+                        />
+
+                        <text
+                            x={tooltipX + tooltipWidth / 2}
+                            y={tooltipY + 16}
+                            textAnchor="middle"
+                            className="chart-tooltip-date"
+                        >
+                            {formatDay(selectedPoint.date)}
+                        </text>
+
+                        <text
+                            x={tooltipX + tooltipWidth / 2}
+                            y={tooltipY + 32}
+                            textAnchor="middle"
+                            className="chart-tooltip-value"
+                        >
+                            {selectedPoint.clicks} clicks
+                        </text>
+                    </g>
+                )}
+            </svg>
+
+            <div className="chart-labels">
+                <span>{formatDay(data[0].date)}</span>
+                <span>
+                    {formatDay(data[Math.floor(data.length / 2)].date)}
+                </span>
+                <span>{formatDay(data[data.length - 1].date)}</span>
+            </div>
+        </div>
+    );
 }
 
 function MyLinks() {
@@ -32,6 +232,12 @@ function MyLinks() {
     const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
     const [deleting, setDeleting] = useState(false);
     const [deleteError, setDeleteError] = useState<string | null>(null);
+
+    const [analyticsId, setAnalyticsId] = useState<string | null>(null);
+    const [analyticsStats, setAnalyticsStats] = useState<LinkStats | null>(null);
+    const [dailyStats, setDailyStats] = useState<DailyClickStats[]>([]);
+    const [analyticsLoading, setAnalyticsLoading] = useState(false);
+    const [analyticsError, setAnalyticsError] = useState<string | null>(null);
 
     const loadLinks = useCallback(async () => {
         setLoading(true);
@@ -131,6 +337,12 @@ function MyLinks() {
                 previous.filter(link => link.id !== id)
             );
 
+            if (analyticsId === id) {
+                setAnalyticsId(null);
+                setAnalyticsStats(null);
+                setDailyStats([]);
+            }
+
             setConfirmDeleteId(null);
         } catch (err) {
             setDeleteError(
@@ -138,6 +350,37 @@ function MyLinks() {
             );
         } finally {
             setDeleting(false);
+        }
+    };
+
+    const toggleAnalytics = async (linkId: string) => {
+        if (analyticsId === linkId) {
+            setAnalyticsId(null);
+            return;
+        }
+
+        setAnalyticsId(linkId);
+        setAnalyticsStats(null);
+        setDailyStats([]);
+        setAnalyticsError(null);
+        setAnalyticsLoading(true);
+
+        try {
+            const [stats, daily] = await Promise.all([
+                linksApi.getStats(linkId),
+                linksApi.getDailyStats(linkId),
+            ]);
+
+            setAnalyticsStats(stats);
+            setDailyStats(daily);
+        } catch (err) {
+            setAnalyticsError(
+                err instanceof Error
+                    ? err.message
+                    : 'Failed to load analytics.'
+            );
+        } finally {
+            setAnalyticsLoading(false);
         }
     };
 
@@ -262,11 +505,13 @@ function MyLinks() {
                             <button onClick={() => handleCopy(link.shortUrl)}>
                                 COPY
                             </button>
+
                             {editingId !== link.id && (
                                 <button onClick={() => startEditing(link)}>
                                     EDIT
                                 </button>
                             )}
+
                             {editingId !== link.id && (
                                 <button
                                     onClick={() => {
@@ -277,7 +522,84 @@ function MyLinks() {
                                     DELETE
                                 </button>
                             )}
+
+                            <button
+                                onClick={() => toggleAnalytics(link.id)}
+                                className="analytics-toggle"
+                            >
+                                {analyticsId === link.id
+                                    ? 'HIDE ANALYTICS'
+                                    : 'ANALYTICS'}
+                            </button>
                         </div>
+
+                        {analyticsId === link.id && (
+                            <div className="analytics-panel">
+                                <div className="analytics-header">
+                                    <h3>[ LINK ANALYTICS ]</h3>
+                                    <span>LAST 30 DAYS</span>
+                                </div>
+
+                                {analyticsLoading && (
+                                    <div className="loading-state">
+                                        <div className="loading-spinner" />
+                                        <span>LOADING ANALYTICS...</span>
+                                    </div>
+                                )}
+
+                                {analyticsError && (
+                                    <div className="error-state">
+                                        <p>{analyticsError}</p>
+                                        <button
+                                            onClick={() => toggleAnalytics(link.id)}
+                                        >
+                                            RETRY
+                                        </button>
+                                    </div>
+                                )}
+
+                                {!analyticsLoading &&
+                                    !analyticsError &&
+                                    analyticsStats && (
+                                        <>
+                                            <div className="analytics-metrics">
+                                                <div className="analytics-card">
+                                                    <span>TOTAL CLICKS</span>
+                                                    <strong>
+                                                        {analyticsStats.totalClicks}
+                                                    </strong>
+                                                </div>
+
+                                                <div className="analytics-card">
+                                                    <span>TODAY</span>
+                                                    <strong>
+                                                        {analyticsStats.clicksToday}
+                                                    </strong>
+                                                </div>
+
+                                                <div className="analytics-card">
+                                                    <span>LAST 7 DAYS</span>
+                                                    <strong>
+                                                        {analyticsStats.clicksLast7Days}
+                                                    </strong>
+                                                </div>
+
+                                                <div className="analytics-card">
+                                                    <span>LAST 30 DAYS</span>
+                                                    <strong>
+                                                        {analyticsStats.clicksLast30Days}
+                                                    </strong>
+                                                </div>
+                                            </div>
+
+                                            <div className="analytics-chart-container">
+                                                <h4>CLICKS OVER TIME</h4>
+                                                <ClicksChart data={dailyStats} />
+                                            </div>
+                                        </>
+                                    )}
+                            </div>
+                        )}
 
                         {confirmDeleteId === link.id && (
                             <div className="delete-confirmation">

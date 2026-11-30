@@ -692,3 +692,242 @@ button:disabled {
     animation: none;
   }
 }
+
+/* =========================
+   ANALYTICS
+========================= */
+
+.analytics-panel {
+  margin-top: 18px;
+  padding: 18px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+}
+
+.analytics-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.analytics-header h3 {
+  margin: 0;
+  color: var(--accent);
+  font-size: 14px;
+}
+
+.analytics-header span {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: bold;
+}
+
+/* METRICS */
+
+.analytics-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.analytics-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 15px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-left: 3px solid var(--accent);
+}
+
+.analytics-card span {
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  line-height: 1.4;
+}
+
+.analytics-card strong {
+  color: var(--text-main);
+  font-size: 26px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+/* CHART */
+
+.analytics-chart-container {
+  margin-top: 20px;
+}
+
+.analytics-chart-container h4 {
+  margin: 0 0 16px;
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.analytics-chart {
+  width: 100%;
+  min-width: 0;
+}
+
+.analytics-chart-svg {
+  display: block;
+  width: 100%;
+  height: 220px;
+  overflow: visible;
+}
+
+.chart-grid-line {
+  stroke: var(--border-light);
+  stroke-width: 1;
+  stroke-dasharray: 4 5;
+  opacity: 0.6;
+}
+
+.chart-area {
+  fill: rgba(80, 170, 255, 0.10);
+  stroke: none;
+}
+
+.chart-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart-point {
+  fill: var(--accent);
+  stroke: var(--bg-panel);
+  stroke-width: 2;
+}
+
+.chart-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+/* ANALYTICS BUTTON */
+
+.link-actions .analytics-toggle {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* LOADING / ERROR */
+
+.analytics-panel .loading-state {
+  padding: 25px 10px;
+}
+
+.analytics-panel .error-state {
+  margin-top: 10px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .analytics-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .analytics-card strong {
+    font-size: 23px;
+  }
+
+  .analytics-chart-svg {
+    height: 180px;
+  }
+}
+
+@media (max-width: 480px) {
+  .analytics-panel {
+    padding: 12px;
+  }
+
+  .analytics-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .analytics-metrics {
+    gap: 8px;
+  }
+
+  .analytics-card {
+    padding: 12px;
+  }
+
+  .analytics-card strong {
+    font-size: 21px;
+  }
+
+  .analytics-chart-svg {
+    height: 160px;
+  }
+}
+
+/* SMOOTH CHART */
+
+.chart-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart-area {
+  fill: rgba(80, 170, 255, 0.10);
+  stroke: none;
+}
+
+.chart-point {
+  fill: var(--accent);
+  stroke: var(--bg-panel);
+  stroke-width: 2;
+  transition: r 0.15s ease;
+}
+
+.chart-point-active {
+  filter: brightness(1.3);
+}
+
+/* TOOLTIP */
+
+.chart-tooltip {
+  pointer-events: none;
+}
+
+.chart-tooltip-bg {
+  fill: var(--bg-header);
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+
+.chart-tooltip-date {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.chart-tooltip-value {
+  fill: var(--accent);
+  font-size: 12px;
+  font-weight: bold;
+}
