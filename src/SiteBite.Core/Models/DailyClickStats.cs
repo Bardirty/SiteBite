@@ -1,6 +1,6 @@
 ﻿namespace SiteBite.Core.Models;
 
-public class DailyClickStats
-{
-    
-}
+public sealed record DailyClickStats(
+    DateOnly Date,
+    int Clicks
+);

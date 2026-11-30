@@ -85,8 +85,8 @@ jobs:
 
           cd /home/azureuser/SiteBite
 
-          docker compose -f compose.prod.yaml pull sitebite-api
-          docker compose -f compose.prod.yaml up -d --no-deps sitebite-api
+          docker compose -f compose.prod.yaml pull sitebite-api sitebite-analytics-api
+          docker compose -f compose.prod.yaml up -d sitebite-analytics-api sitebite-api
 
           for i in $(seq 1 20); do
             if curl -fsS http://127.0.0.1:8080/health >/dev/null; then

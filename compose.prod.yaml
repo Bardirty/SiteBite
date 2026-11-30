@@ -1,0 +1,48 @@
+﻿services:
+  sitebite-api:
+    image: ghcr.io/bardirty/sitebite-api:${IMAGE_TAG:-latest}
+    container_name: sitebite-api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      PublicBaseUrl: "https://sitebite.duckdns.org"
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Host=sitebite-db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      Analytics__BaseUrl: "http://sitebite-analytics-api:8080"
+    depends_on:
+      sitebite-db:
+        condition: service_healthy
+      sitebite-analytics-api:
+        condition: service_started
+
+  sitebite-db:
+    image: postgres:18
+    container_name: sitebite-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - sitebite-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  sitebite-analytics-api:
+    image: ghcr.io/bardirty/sitebite-analytics-api:${IMAGE_TAG:-latest}
+    container_name: sitebite-analytics-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__AnalyticsConnection: "Host=sitebite-db;Port=5432;Database=${ANALYTICS_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+    depends_on:
+      sitebite-db:
+        condition: service_healthy
+
+volumes:
+  sitebite-postgres-data:

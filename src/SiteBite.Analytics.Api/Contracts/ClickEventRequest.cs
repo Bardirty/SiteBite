@@ -1,6 +1,7 @@
 ﻿namespace SiteBite.Analytics.Api.Contracts;
 
-public interface ClickEventRequest
-{
-    
-}
+public sealed record ClickEventRequest(
+    Guid LinkId,
+    DateTime OccurredAtUtc,
+    string? ReferrerDomain
+);

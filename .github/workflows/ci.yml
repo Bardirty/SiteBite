@@ -57,11 +57,10 @@ jobs:
 
       - name: Build frontend
         run: npm run build
-
-  publish:
-    name: Publish Backend Docker Image
+publish:
+    name: Publish Backend Docker Images
     runs-on: ubuntu-latest
-    needs: [backend, frontend]
+    needs: [ backend, frontend ]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     permissions:
@@ -82,8 +81,9 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract Docker metadata
-        id: meta
+      # Main API image
+      - name: Extract Main API Docker metadata
+        id: meta-api
         uses: docker/metadata-action@v5
         with:
           images: ghcr.io/bardirty/sitebite-api
@@ -91,10 +91,30 @@ jobs:
             type=raw,value=latest
             type=sha,format=long
 
-      - name: Build and push Docker image
+      - name: Build and push Main API image
         uses: docker/build-push-action@v6
         with:
           context: .
+          file: src/SiteBite.Api/Dockerfile
           push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          tags: ${{ steps.meta-api.outputs.tags }}
+          labels: ${{ steps.meta-api.outputs.labels }}
+
+      # Analytics API image
+      - name: Extract Analytics Docker metadata
+        id: meta-analytics
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/bardirty/sitebite-analytics-api
+          tags: |
+            type=raw,value=latest
+            type=sha,format=long
+
+      - name: Build and push Analytics API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: src/SiteBite.Analytics.Api/Dockerfile
+          push: true
+          tags: ${{ steps.meta-analytics.outputs.tags }}
+          labels: ${{ steps.meta-analytics.outputs.labels }}

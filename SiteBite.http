@@ -1,0 +1,6 @@
+@SiteBite_HostAddress = http://localhost:5195
+
+GET {{SiteBite_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

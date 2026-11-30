@@ -6,6 +6,7 @@ using System.Threading.RateLimiting;
 using SiteBite.Api.Exceptions;
 using SiteBite.Api.Health;
 using SiteBite.Api.Middleware;
+using SiteBite.Infrastructure.Analytics;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -54,6 +55,12 @@ builder.Services.AddProblemDetails();
 builder.Services
     .AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("database");
+
+builder.Services.AddHttpClient<IAnalyticsService, AnalyticsService>(client =>
+{
+    client.BaseAddress = new Uri(
+        builder.Configuration["Analytics:BaseUrl"]!);
+});
 
 var app = builder.Build();
 
