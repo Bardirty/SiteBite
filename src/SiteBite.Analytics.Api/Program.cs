@@ -31,6 +31,15 @@ app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
+app.MapGet("/health", async (AnalyticsDbContext dbContext) =>
+{
+    var isHealthy = await dbContext.Database.CanConnectAsync();
+
+    return isHealthy
+        ? Results.Ok(new { status = "Healthy" })
+        : Results.StatusCode(503);
+});
+
 app.MapControllers();
 
 app.Run();

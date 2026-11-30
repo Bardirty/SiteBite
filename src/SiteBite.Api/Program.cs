@@ -10,6 +10,8 @@ using SiteBite.Infrastructure.Analytics;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+
 // Add services to the container.
 
 builder.Services.AddControllers();
@@ -31,6 +33,13 @@ builder.Services.AddScoped<ISessionService, SessionService>();
 
 builder.Services.AddRateLimiter(options =>
 {
+    var permitLimit = builder.Configuration.GetValue(
+        "RateLimiting:CreateLink:PermitLimit",
+        5);
+    var windowSeconds = builder.Configuration.GetValue(
+        "RateLimiting:CreateLink:WindowSeconds",
+        60);
+
     options.AddPolicy("create-link", httpContext =>
     {
         var ipAddress = httpContext.Connection.RemoteIpAddress?.ToString()
@@ -40,8 +49,8 @@ builder.Services.AddRateLimiter(options =>
             ipAddress,
             _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 5,
-                Window = TimeSpan.FromMinutes(1),
+                PermitLimit = permitLimit,
+                Window = TimeSpan.FromSeconds(windowSeconds),
                 QueueLimit = 0,
                 AutoReplenishment = true
             });
@@ -63,6 +72,17 @@ builder.Services.AddHttpClient<IAnalyticsService, AnalyticsService>(client =>
 });
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider
+        .GetRequiredService<AppDbContext>();
+
+    if (dbContext.Database.IsRelational())
+    {
+        await dbContext.Database.MigrateAsync();
+    }
+}
 
 app.UseExceptionHandler();
 app.UseMiddleware<SecurityHeadersMiddleware>();

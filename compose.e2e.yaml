@@ -1,0 +1,67 @@
+﻿services:
+  e2e-db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: e2e
+      POSTGRES_PASSWORD: e2e_password
+      POSTGRES_DB: sitebite_e2e
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - ./tests/e2e/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
+      - e2e-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U e2e -d sitebite_e2e"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  analytics-api:
+    build:
+      context: .
+      dockerfile: src/SiteBite.Analytics.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__AnalyticsConnection: "Host=e2e-db;Port=5432;Database=sitebite_analytics_e2e;Username=e2e;Password=e2e_password"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/health" ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+    depends_on:
+      e2e-db:
+        condition: service_healthy
+
+  sitebite-api:
+    build:
+      context: .
+      dockerfile: src/SiteBite.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      PublicBaseUrl: ${SITEBITE_PUBLIC_BASE_URL:-http://localhost:8081}
+      ConnectionStrings__DefaultConnection: "Host=e2e-db;Port=5432;Database=sitebite_e2e;Username=e2e;Password=e2e_password"
+      Analytics__BaseUrl: http://analytics-api:8080
+      RateLimiting__CreateLink__PermitLimit: ${SITEBITE_CREATE_LINK_PERMIT_LIMIT:-1000}
+      RateLimiting__CreateLink__WindowSeconds: 60
+    ports:
+      - "127.0.0.1:8081:8080"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/health" ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+    depends_on:
+      e2e-db:
+        condition: service_healthy
+      analytics-api:
+        condition: service_healthy
+
+volumes:
+  e2e-postgres-data:

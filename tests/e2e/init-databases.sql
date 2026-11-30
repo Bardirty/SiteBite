@@ -1,0 +1,1 @@
+﻿CREATE DATABASE sitebite_analytics_e2e;

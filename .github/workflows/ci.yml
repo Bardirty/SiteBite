@@ -26,8 +26,11 @@ jobs:
       - name: Build solution
         run: dotnet build SiteBite.slnx --configuration Release --no-restore
 
-      - name: Run Unit and Integration Tests
-        run: dotnet test SiteBite.slnx --configuration Release --no-build --no-restore --logger "console;verbosity=normal"
+      - name: Run Unit Tests
+        run: dotnet test tests/SiteBite.UnitTests/SiteBite.UnitTests.csproj --configuration Release --no-build --no-restore --logger "console;verbosity=normal"
+
+      - name: Run Integration Tests
+        run: dotnet test tests/SiteBite.IntegrationTests/SiteBite.IntegrationTests.csproj --configuration Release --no-build --no-restore --logger "console;verbosity=normal"
 
   frontend:
     name: Frontend CI
@@ -57,10 +60,77 @@ jobs:
       - name: Build frontend
         run: npm run build
 
+  e2e:
+    name: End-to-End Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Start isolated E2E environment
+        env:
+          SITEBITE_CREATE_LINK_PERMIT_LIMIT: 1000
+        run: docker compose --project-name sitebite-e2e --file compose.e2e.yaml up --detach --build
+
+      - name: Wait for E2E services
+        run: bash tests/e2e/wait-for-healthy.sh
+
+      - name: Run E2E tests
+        env:
+          SITEBITE_API_URL: http://localhost:8081
+          SITEBITE_COMPOSE_PROJECT: sitebite-e2e
+        run: >-
+          dotnet test tests/SiteBite.E2ETests/SiteBite.E2ETests.csproj
+          --configuration Release
+          --filter "Category!=RateLimit"
+          --logger "trx;LogFileName=e2e-functional.trx"
+          --results-directory TestResults/E2E
+
+      - name: Recreate Main API with production rate limit
+        if: success()
+        env:
+          SITEBITE_CREATE_LINK_PERMIT_LIMIT: 5
+        run: docker compose --project-name sitebite-e2e --file compose.e2e.yaml up --detach --no-deps --force-recreate sitebite-api
+
+      - name: Wait for Main API after recreation
+        if: success()
+        run: bash tests/e2e/wait-for-healthy.sh sitebite-api
+
+      - name: Run rate limit E2E test
+        if: success()
+        env:
+          SITEBITE_API_URL: http://localhost:8081
+          SITEBITE_COMPOSE_PROJECT: sitebite-e2e
+        run: >-
+          dotnet test tests/SiteBite.E2ETests/SiteBite.E2ETests.csproj
+          --configuration Release
+          --filter "Category=RateLimit"
+          --logger "trx;LogFileName=e2e-ratelimit.trx"
+          --results-directory TestResults/E2E
+
+      - name: Upload E2E test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sitebite-e2e-test-results
+          path: TestResults/E2E/*.trx
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Clean up isolated E2E environment
+        if: always()
+        run: docker compose --project-name sitebite-e2e --file compose.e2e.yaml down --volumes --remove-orphans
+
   publish:
     name: Publish Backend Docker Images
     runs-on: ubuntu-latest
-    needs: [backend, frontend]
+    needs: [backend, frontend, e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     permissions:
