@@ -1,0 +1,105 @@
+Sekcja w składzie: …Danil Bardakov……………………… Data: 30.11.2026
+…………………………………………………….. 
+Projekt zaliczeniowy: Przetwarzanie w chmurach obliczeniowych na ocenę ………………….. Spełnienie kryteriów opisane na stronach: 
+
+
+Ocena
+	Strona od
+	Strona do
+	kryteria_sprawdzone
+	dst
+	
+
+	
+
+	
+
+	dst+
+	
+
+	
+
+	
+
+	db
+	
+
+	
+
+	
+
+	db+
+	
+
+	
+
+	
+
+	bdb
+	
+
+	
+
+	
+
+	________________
+
+
+1. Aplikacja CRUD i proces CI/CD
+Kryterium: Aplikacja CRUD wdrożona z wykorzystaniem procesu CI/CD.
+SiteBite jest aplikacją internetową umożliwiającą tworzenie i zarządzanie krótkimi adresami URL. Użytkownik może utworzyć link na podstawie adresu docelowego, wyświetlić listę utworzonych linków, pobrać informacje o wybranym linku oraz usuwać linki. Operacje są udostępniane przez REST API i realizowane przez Main API.
+Backend został napisany w C# z wykorzystaniem ASP.NET Core. Logika operacji na linkach znajduje się w warstwie serwisów, natomiast kontrolery odpowiadają za obsługę żądań HTTP i zwracanie odpowiedzi. Dane są przechowywane w PostgreSQL, a komunikację z bazą realizuje Entity Framework Core.
+Projekt korzysta z GitHub Actions do automatyzacji sprawdzania i budowania aplikacji. Po zmianach w repozytorium uruchamiane są zadania CI, obejmujące testy backendu, frontendowe sprawdzenia oraz testy E2E. Po pomyślnym przejściu wymaganych etapów pipeline może publikować obrazy kontenerów, które są następnie wykorzystywane w środowisku wdrożeniowym.
+________________
+Przykład kodu – endpoint tworzenia linku
+Plik: src/SiteBite.Api/Controllers/LinksController.cs
+[HttpPost]
+[EnableRateLimiting("create-link")]
+public async Task<ActionResult<LinkResponse>> Create(
+   CreateLinkRequest request,
+   CancellationToken cancellationToken)
+{
+   var link = await linkService.CreateAsync(
+       request.OriginalUrl,
+       GetSessionKey(),
+       cancellationToken);
+   var response = MapToResponse(link);
+   return CreatedAtAction(
+       nameof(GetById),
+       new { id = link.Id },
+       response);
+}
+	Endpoint przyjmuje dane dotyczące adresu docelowego, przekazuje je do serwisu biznesowego i zwraca odpowiedź 201 Created z informacją o utworzonym zasobie. Logika tworzenia linku nie jest wykonywana bezpośrednio w kontrolerze, co ułatwia testowanie i utrzymanie aplikacji.
+Przykład kodu – zapis danych
+Plik: src/SiteBite.Infrastructure/Services/LinkService.cs
+var link = new ShortLink
+{
+   Id = Guid.NewGuid(),
+   OriginalUrl = uri.ToString(),
+   ShortCode = shortCode,
+   CreatedAt = DateTime.UtcNow,
+   IsActive = true,
+   SessionKey = sessionKey
+};
+
+context.ShortLinks.Add(link);
+await context.SaveChangesAsync(cancellationToken);
+	Po wygenerowaniu krótkiego kodu serwis tworzy obiekt reprezentujący link i zapisuje go w bazie PostgreSQL przy użyciu EF Core. 
+2. Bezpieczeństwo transmisji i przechowywania danych
+Kryterium: Uwzględnienie bezpieczeństwa podczas przesyłania i przechowywania danych, m.in. HTTPS i zabezpieczenie sekretów.
+Ruch zewnętrzny do aplikacji jest obsługiwany przez Nginx, który pełni rolę reverse proxy i obsługuje konfigurację HTTPS. Backend API nie jest bezpośrednio wystawiony na publiczny port aplikacyjny – w konfiguracji wdrożenia ruch jest przekazywany do kontenerów przez reverse proxy.
+W pipeline CI/CD dane wymagane do wdrożenia, takie jak dane uwierzytelniające lub klucz SSH, są przechowywane w GitHub Secrets, a nie wpisywane bezpośrednio do kodu workflow. Dzięki temu poufne wartości nie są częścią repozytorium.
+Aplikacja wykorzystuje również walidację danych wejściowych, kontrolowane odpowiedzi błędów, nagłówki bezpieczeństwa oraz mechanizm rate limiting ograniczający liczbę żądań tworzenia linków. Baza PostgreSQL przechowuje dane aplikacji na wolumenie, co zapewnia ich trwałość pomiędzy odtworzeniami kontenerów.
+Przykład kodu – nagłówki bezpieczeństwa
+Plik: src/SiteBite.Api/Middleware/SecurityHeadersMiddleware.cs
+var headers = context.Response.Headers;
+
+headers["X-Content-Type-Options"] = "nosniff";
+headers["X-Frame-Options"] = "DENY";
+headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+headers["Content-Security-Policy"] =
+   "default-src 'self'; frame-ancestors 'none';";
+
+headers.Remove("X-Powered-By");
+headers.Remove("Server");
+	Middleware dodaje do odpowiedzi HTTP nagłówki ograniczające wybrane zachowania przeglądarki, m.in. osadzanie strony w ramkach i interpretację typów MIME. Usuwane są również wybrane nagłówki ujawniające informacje o technologii serwera.
