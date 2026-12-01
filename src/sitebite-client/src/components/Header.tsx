@@ -7,7 +7,7 @@ function Header() {
         <header className="site-header">
             <ThemeSwitcher />
 
-            <h1>SITEBITE</h1>
+            <h1>SITE_BITE</h1>
             <p>Simple URL shortening service</p>
 
             <nav className="site-navigation">
